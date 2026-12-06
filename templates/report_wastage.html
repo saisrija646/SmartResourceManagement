@@ -1,0 +1,47 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Resource Wastage</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="main-content">
+    <div class="panel">
+        <h2>📢 Report Resource Wastage</h2>
+        <p>Help us identify and reduce resource wastage on campus.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Resource Type</label>
+                {{ form.resource_type }}
+            </div>
+
+            <div class="form-group">
+                <label>Location</label>
+                {{ form.location }}
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                {{ form.description }}
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Submit Report
+            </button>
+        </form>
+
+        <br>
+        <a href="/dashboard/">← Back to Dashboard</a>
+    </div>
+</div>
+
+</body>
+</html>

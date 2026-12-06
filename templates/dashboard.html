@@ -1,0 +1,642 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Innovation Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">Student<span>Innovation</span></div>
+
+        <h4>Main Menu</h4>
+
+        <a href="/dashboard/" class="active">🏠 Dashboard</a>
+        <a href="#">⚡ Resource Monitoring</a>
+        <a href="#">💧 Water Management</a>
+        <a href="#">♻️ Waste Management</a>
+
+        <h4>Innovation</h4>
+
+        <a href="/report-wastage/">📢 Report Wastage</a>
+        <a href="/submit-idea/">💡 Submit Ideas</a>
+        <a href="#">📊 Analytics</a>
+
+        <form method="POST" action="/logout/">
+            {% csrf_token %}
+            <button class="logout-btn" type="submit">Logout</button>
+        </form>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <div class="topbar">
+
+            <h2>Dashboard</h2>
+
+            <div class="user">
+                👤 {{ request.user.username }}
+            </div>
+
+        </div>
+
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome">
+
+            <h1>Welcome to Student Innovation! 👋</h1>
+
+            <p>
+                Intelligent Use of Resources for Transforming.
+                Discover problems, share innovative ideas and
+                help build a sustainable campus.
+            </p>
+
+        </section>
+
+
+        <!-- TOTAL RESOURCE RECORDS -->
+        <section class="cards">
+
+            <div class="card">
+
+                <div class="emoji">📊</div>
+
+                <h3>Total Resource Records</h3>
+
+                <h2>{{ total_records }}</h2>
+
+                <p>All resources recorded</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- RESOURCE MANAGEMENT -->
+        <h2 class="section-title">Resource Management</h2>
+
+        <section class="cards">
+
+            <div class="card">
+
+                <div class="emoji">⚡</div>
+
+                <h3>Electricity</h3>
+
+                <h2>{{ electricity_count }}</h2>
+
+                <p>Resource records</p>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="emoji">💧</div>
+
+                <h3>Water</h3>
+
+                <h2>{{ water_count }}</h2>
+
+                <p>Resource records</p>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="emoji">♻️</div>
+
+                <h3>Waste</h3>
+
+                <h2>{{ waste_count }}</h2>
+
+                <p>Resource records</p>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="emoji">📦</div>
+
+                <h3>Materials</h3>
+
+                <h2>{{ materials_count }}</h2>
+
+                <p>Resource records</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- RESOURCE ANALYTICS -->
+        <h2 class="section-title">Resource Usage Analytics</h2>
+        <div class="resource-summary">
+
+    <div class="summary-card">
+        <h3>⚡ Electricity Usage</h3>
+        <p>{{ electricity_usage }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>💧 Water Usage</h3>
+        <p>{{ water_usage }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>♻️ Waste Quantity</h3>
+        <p>{{ waste_usage }}</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>🧱 Materials Usage</h3>
+        <p>{{ materials_usage }}</p>
+    </div>
+
+</div>
+
+
+        <!-- BAR CHART -->
+        <section class="panel">
+
+            <h3>📊 Resource Consumption Overview</h3>
+
+            <div style="width: 100%; max-width: 700px; margin: auto;">
+
+                <canvas id="resourceUsageChart"></canvas>
+
+            </div>
+
+        </section>
+
+
+        <!-- DOUGHNUT CHART -->
+        <section class="panel">
+
+            <h3>🍩 Resource Usage Distribution</h3>
+
+            <div style="width: 100%; max-width: 500px; margin: auto;">
+
+                <canvas id="resourceDistributionChart"></canvas>
+                <section class="panel">
+    <h3>📈 Daily Resource Usage Trends</h3>
+    <div style="width: 100%; max-width: 800px; margin: auto;">
+        <canvas id="resourceTrendChart"></canvas>
+        {{ daily_usage|json_script:"daily-usage-data" }}
+    </div>
+</section>
+<section class="panel">
+    <h3>📍 Location-wise Resource Usage</h3>
+
+    <div style="width: 100%; max-width: 800px; margin: auto;">
+        <canvas id="locationUsageChart"></canvas>
+    </div>
+</section>
+
+{{ location_usage|json_script:"location-usage-data" }}
+
+            </div>
+
+        </section>
+
+
+        <!-- RECENT RESOURCE RECORDS -->
+        <h2 class="section-title">Recent Resource Records</h2>
+
+        <div class="panel">
+
+            <p>
+                <a href="/add-resource/">➕ Add New Resource Record</a>
+            </p>
+
+            <br>
+
+            {% if records %}
+
+                <table width="100%" cellpadding="12">
+
+                    <tr>
+                        <th>Resource</th>
+                        <th>Quantity</th>
+                        <th>Unit</th>
+                        <th>Location</th>
+                        <th>Date</th>
+                    </tr>
+
+                    {% for record in records %}
+
+                    <tr>
+
+                        <td>{{ record.resource_type }}</td>
+
+                        <td>{{ record.quantity }}</td>
+
+                        <td>{{ record.unit }}</td>
+
+                        <td>{{ record.location }}</td>
+
+                        <td>{{ record.recorded_at|date:"d-m-Y" }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </table>
+
+            {% else %}
+
+                <p>No resource records available yet. Add your first record!</p>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- STUDENT INNOVATION -->
+        <h2 class="section-title">Student Innovation</h2>
+
+        <div class="panel">
+
+            <h3>💡 My Submitted Ideas</h3>
+
+            {% if ideas %}
+
+                {% for idea in ideas %}
+
+                    <div class="idea-card">
+
+                        <h3>{{ idea.title }}</h3>
+
+                        <p>
+                            <strong>Category:</strong> {{ idea.category }}
+                        </p>
+
+                        <p>{{ idea.description }}</p>
+
+                        <p>
+                            <strong>Status:</strong> {{ idea.status }}
+                        </p>
+
+                        <small>
+                            Submitted on: {{ idea.created_at|date:"d-m-Y" }}
+                        </small>
+
+                    </div>
+
+                    <hr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>You haven't submitted any ideas yet.</p>
+
+                <a href="/submit-idea/">Submit Your First Idea</a>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- BOTTOM SECTION -->
+        <section class="bottom-section">
+
+            <div class="panel">
+
+                <h3>💡 Share Your Innovation</h3>
+
+                <p>
+                    Have an idea to reduce resource wastage?
+                    Share your innovative solution and contribute
+                    towards a sustainable campus.
+                </p>
+
+            </div>
+
+
+            <div class="panel">
+
+                <h3>📊 Smart Resource Monitoring</h3>
+
+                <p>
+                    Analyze resource consumption, identify
+                    unnecessary usage and support better
+                    decision-making.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- MY WASTAGE REPORTS -->
+<h2 class="section-title">My Wastage Reports</h2>
+
+<div class="panel">
+
+    {% if reports %}
+
+        <table width="100%" cellpadding="12">
+
+            <tr>
+                <th>Resource</th>
+                <th>Location</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+
+            {% for report in reports %}
+
+            <tr>
+
+                <td>{{ report.resource_type }}</td>
+
+                <td>{{ report.location }}</td>
+
+                <td>{{ report.description }}</td>
+
+                <td>{{ report.status }}</td>
+
+                <td>{{ report.created_at|date:"d-m-Y" }}</td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    {% else %}
+
+        <p>You haven't submitted any wastage reports yet.</p>
+
+    {% endif %}
+
+    <p>
+        <a href="/report-wastage/">➕ Submit Another Report</a>
+    </p>
+
+</div>
+
+
+<!-- CHART JAVASCRIPT -->
+<script>
+
+    // =====================================
+    // 1. RESOURCE USAGE BAR CHART
+    // =====================================
+
+    const resourceCtx = document.getElementById('resourceUsageChart');
+
+    new Chart(resourceCtx, {
+
+        type: 'bar',
+
+        data: {
+
+            labels: [
+                'Electricity',
+                'Water',
+                'Waste',
+                'Materials'
+            ],
+
+            datasets: [{
+
+                label: 'Total Resource Usage',
+
+                data: [
+                    {{ electricity_usage|default:0 }},
+                    {{ water_usage|default:0 }},
+                    {{ waste_usage|default:0 }},
+                    {{ materials_usage|default:0 }}
+                ],
+
+                backgroundColor: [
+                    '#f1c40f',
+                    '#3498db',
+                    '#2ecc71',
+                    '#9b59b6'
+                ],
+
+                borderWidth: 1
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    title: {
+
+                        display: true,
+
+                        text: 'Total Quantity'
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+
+
+    // =====================================
+    // 2. RESOURCE USAGE DOUGHNUT CHART
+    // =====================================
+
+    const distributionCtx = document.getElementById('resourceDistributionChart');
+
+    new Chart(distributionCtx, {
+
+        type: 'doughnut',
+
+        data: {
+
+            labels: [
+                'Electricity',
+                'Water',
+                'Waste',
+                'Materials'
+            ],
+
+            datasets: [{
+
+                data: [
+                    {{ electricity_usage|default:0 }},
+                    {{ water_usage|default:0 }},
+                    {{ waste_usage|default:0 }},
+                    {{ materials_usage|default:0 }}
+                ],
+
+                backgroundColor: [
+                    '#f1c40f',
+                    '#3498db',
+                    '#2ecc71',
+                    '#9b59b6'
+                ],
+
+                borderWidth: 2
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            plugins: {
+
+                legend: {
+
+                    position: 'bottom'
+
+                }
+
+            }
+
+        }
+
+    });
+// Daily Resource Usage Trend Chart
+
+const trendData = JSON.parse(
+    document.getElementById('daily-usage-data').textContent
+);
+
+const trendLabels = [...new Set(
+    trendData.map(item => item.date)
+)];
+
+const resourceTypes = [
+    'Electricity',
+    'Water',
+    'Waste',
+    'Materials'
+];
+
+const trendColors = [
+    '#2563eb',
+    '#16a34a',
+    '#f59e0b',
+    '#9333ea'
+];
+
+const trendDatasets = resourceTypes.map((resource, index) => ({
+    label: resource,
+    data: trendLabels.map(date => {
+        const record = trendData.find(
+            item => item.date === date &&
+                    item.resource_type === resource
+        );
+
+        return record ? record.total : 0;
+    }),
+    borderColor: trendColors[index],
+    backgroundColor: trendColors[index],
+    tension: 0.3,
+    fill: false
+}));
+
+const trendCtx = document.getElementById(
+    'resourceTrendChart'
+).getContext('2d');
+
+new Chart(trendCtx, {
+    type: 'line',
+    data: {
+        labels: trendLabels,
+        datasets: trendDatasets
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'top'
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+// Location-wise Resource Usage Chart
+
+const locationData = JSON.parse(
+    document.getElementById('location-usage-data').textContent
+);
+console.log("Location data:", locationData);
+
+const locationLabels = locationData.map(item => item.location);
+const locationValues = locationData.map(item => item.total);
+
+const locationCtx = document.getElementById(
+    'locationUsageChart'
+).getContext('2d');
+
+new Chart(locationCtx, {
+    type: 'bar',
+    data: {
+        labels: locationLabels,
+        datasets: [{
+            label: 'Total Resource Usage',
+            data: locationValues,
+            backgroundColor: '#0d9488',
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+
+
+</body>
+</html>

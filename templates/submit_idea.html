@@ -1,0 +1,47 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Innovation Idea</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="main-content">
+    <div class="panel">
+        <h2>💡 Submit Your Innovation Idea</h2>
+        <p>Share your ideas to build a sustainable campus.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Idea Title</label>
+                {{ form.title }}
+            </div>
+
+            <div class="form-group">
+                <label>Category</label>
+                {{ form.category }}
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                {{ form.description }}
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Submit Idea
+            </button>
+        </form>
+
+        <br>
+        <a href="/dashboard/">← Back to Dashboard</a>
+    </div>
+</div>
+
+</body>
+</html>

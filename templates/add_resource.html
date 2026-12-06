@@ -1,0 +1,42 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Resource Data</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="main-content">
+        <h1>Add Resource Consumption</h1>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <p>Resource Type</p>
+            <select name="resource_type" required>
+                <option value="">Select Resource</option>
+                <option value="Electricity">Electricity</option>
+                <option value="Water">Water</option>
+                <option value="Waste">Waste</option>
+                <option value="Materials">Materials</option>
+            </select>
+
+            <p>Quantity</p>
+            <input type="number" step="any" name="quantity" required>
+
+            <p>Unit</p>
+            <input type="text" name="unit" placeholder="kWh, Litres, kg etc." required>
+
+            <p>Location</p>
+            <input type="text" name="location" placeholder="e.g. Block A" required>
+
+            <br><br>
+            <button type="submit">Save Resource Data</button>
+        </form>
+
+        <br>
+        <a href="/dashboard/">Back to Dashboard</a>
+    </div>
+</body>
+</html>
